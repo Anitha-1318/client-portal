@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milestone Form | Client Portal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #263247;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            min-height: 100vh;
+            background: #17243a;
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 0 12px;
+            margin-bottom: 38px;
+            color: white;
+        }
+
+        .nav-title {
+            color: #8794a8;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 12px;
+            margin: 18px 0 12px;
+        }
+
+        .nav-link {
+            display: block;
+            color: #c5cfdd;
+            text-decoration: none;
+            padding: 12px;
+            margin-bottom: 5px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            background: #263750;
+            color: white;
+        }
+
+        .nav-link.active {
+            background: #087e8b;
+            color: white;
+            font-weight: 600;
+        }
+
+        .topbar {
+            min-height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 35px;
+            border-bottom: 1px solid #e8edf3;
+        }
+
+        .topbar h3 {
+            font-size: 19px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #dceff0;
+            color: #087e8b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 26px;
+            margin-bottom: 9px;
+        }
+
+        .page-heading p {
+            color: #7b8798;
+            font-size: 14px;
+        }
+
+        .form-panel {
+            background: white;
+            border: 1px solid #edf0f5;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 850px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #46546a;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #dce2eb;
+            border-radius: 7px;
+            outline: none;
+            font-size: 13px;
+            font-family: Arial, sans-serif;
+            color: #263247;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #087e8b;
+            box-shadow: 0 0 0 3px rgba(8, 126, 139, 0.10);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .error-message {
+            color: #c0392b;
+            background: #fff0ee;
+            border: 1px solid #f3c4bd;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .save-btn {
+            background: #087e8b;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .save-btn:hover {
+            background: #066773;
+        }
+
+        .cancel-btn {
+            background: #eef1f5;
+            color: #46546a;
+            text-decoration: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                width: 210px;
+                min-width: 210px;
+            }
+
+            .content {
+                padding: 22px;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 100%;
+                min-height: auto;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .topbar {
+                padding: 15px;
+            }
+
+            .content {
+                padding: 20px 14px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .form-panel {
+                padding: 20px;
+            }
+
+            .profile span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="main">
+
+        <header class="topbar">
+            <h3>Milestone Management</h3>
+
+            <div class="profile">
+                <div class="avatar"
+                     th:text="${profileInitial != null ? profileInitial : 'A'}">
+                    A
+                </div>
+
+                <span th:text="${profileName != null ? profileName : 'Administrator'}">
+                    Administrator
+                </span>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <div class="page-heading">
+                <h1 th:text="${milestone.id == null ? 'Add New Milestone' : 'Edit Milestone'}">
+                    Add New Milestone
+                </h1>
+
+                <p>Create and manage important project milestones.</p>
+            </div>
+
+            <section class="form-panel">
+
+                <div class="error-message"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}">
+                </div>
+
+                <form th:action="@{/milestones/save}"
+                      th:object="${milestone}"
+                      method="post">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="name">Milestone Name</label>
+
+                            <input type="text"
+                                   id="name"
+                                   th:field="*{name}"
+                                   placeholder="Enter milestone name"
+                                   maxlength="255"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="projectId">Project Name</label>
+
+                            <select id="projectId"
+                                    th:field="*{projectId}"
+                                    required>
+
+                                <option value="">Select Project</option>
+
+                                <option th:each="project : ${projects}"
+                                        th:value="${project.id}"
+                                        th:text="${project.name}">
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="description">Description</label>
+
+                            <textarea id="description"
+                                      th:field="*{description}"
+                                      placeholder="Enter milestone description"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dueDate">Due Date</label>
+
+                            <input type="date"
+                                   id="dueDate"
+                                   th:field="*{dueDate}"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="status">Status</label>
+
+                            <select id="status"
+                                    th:field="*{status}"
+                                    required>
+
+                                <option value="">Select Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="completionPercentage">
+                                Completion Percentage
+                            </label>
+
+                            <input type="number"
+                                   id="completionPercentage"
+                                   th:field="*{completionPercentage}"
+                                   min="0"
+                                   max="100"
+                                   placeholder="Enter percentage"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <button type="submit" class="save-btn">
+                            Save Milestone
+                        </button>
+
+                        <a th:href="@{/milestones}"
+                           class="cancel-btn">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

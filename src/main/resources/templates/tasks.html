@@ -1,0 +1,532 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks | Client Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #263445;
+        }
+
+        .layout {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .layout > aside {
+            flex: 0 0 250px;
+            width: 250px;
+            min-width: 250px;
+            min-height: 100vh;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            flex: 1;
+            width: auto;
+            min-width: 0;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #e9edf3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .topbar h2 {
+            font-size: 19px;
+            margin: 0;
+            color: #263445;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .theme-btn {
+            border: 1px solid #e1e6ed;
+            background: white;
+            color: #344054;
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 7px;
+            font-size: 27px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #748094;
+            font-size: 14px;
+        }
+
+        .primary-btn {
+            background: #087e8b;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .primary-btn:hover {
+            background: #066773;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(20,40,70,0.05);
+            overflow-x: auto;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            text-align: left;
+            color: #758196;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 14px 12px;
+            border-bottom: 1px solid #e9edf3;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .task-name {
+            font-weight: 600;
+            color: #263445;
+        }
+
+        .description {
+            color: #8490a1;
+            font-size: 12px;
+            margin-top: 5px;
+            max-width: 230px;
+        }
+
+        .status,
+        .priority {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-todo {
+            background: #edf1f7;
+            color: #526176;
+        }
+
+        .status-progress {
+            background: #e5f2ff;
+            color: #2470b5;
+        }
+
+        .status-completed {
+            background: #e4f7ed;
+            color: #16834b;
+        }
+
+        .priority-high {
+            background: #ffe8e8;
+            color: #d04444;
+        }
+
+        .priority-medium {
+            background: #fff3dc;
+            color: #b7791f;
+        }
+
+        .priority-low {
+            background: #e7f5ed;
+            color: #258451;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            border: none;
+            padding: 7px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .edit-btn {
+            background: #e7f2ff;
+            color: #246bb0;
+        }
+
+        .delete-btn {
+            background: #ffe8e8;
+            color: #d04444;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px;
+            color: #8490a1;
+        }
+
+        .empty-state h3 {
+            color: #35445a;
+            margin-bottom: 8px;
+        }
+
+        /* DARK MODE */
+        body.dark-mode {
+            background: #111827;
+            color: #e5e7eb;
+        }
+
+        body.dark-mode .topbar,
+        body.dark-mode .table-card {
+            background: #1f2937;
+            border-color: #374151;
+        }
+
+        body.dark-mode .topbar h2,
+        body.dark-mode .page-header h1,
+        body.dark-mode .task-name,
+        body.dark-mode .table-title,
+        body.dark-mode .empty-state h3 {
+            color: #f3f4f6;
+        }
+
+        body.dark-mode .page-header p,
+        body.dark-mode .description {
+            color: #9ca3af;
+        }
+
+        body.dark-mode th,
+        body.dark-mode td {
+            border-color: #374151;
+        }
+
+        body.dark-mode th {
+            color: #9ca3af;
+        }
+
+        body.dark-mode .theme-btn {
+            background: #374151;
+            color: #f3f4f6;
+            border-color: #4b5563;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .layout > aside {
+                flex-basis: 210px;
+                width: 210px;
+                min-width: 210px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .layout {
+                display: block;
+            }
+
+            .layout > aside {
+                width: 100%;
+                min-width: 100%;
+                min-height: auto;
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .page-header h1 {
+                font-size: 23px;
+            }
+
+            .table-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+        <div class="main">
+
+            <header class="topbar">
+                <h2>Tasks</h2>
+
+                <div class="topbar-right">
+                    <button type="button"
+                            class="theme-btn"
+                            id="themeToggle">
+                        <span id="themeIcon">🌙</span>
+                        <span id="themeText">Dark Mode</span>
+                    </button>
+
+                    <div th:replace="~{fragments/profile-dropdown :: profileDropdown}"></div>
+                </div>
+            </header>
+
+            <main class="content">
+
+                <section class="page-header">
+                    <div>
+                        <h1>Tasks</h1>
+
+                        <p th:if="${isAdmin}">
+                            Manage and track tasks across all projects.
+                        </p>
+
+                        <p th:unless="${isAdmin}">
+                            View the tasks related to your projects.
+                        </p>
+                    </div>
+
+                    <a th:if="${isAdmin}"
+                       th:href="@{/tasks/new}"
+                       class="primary-btn">
+                        + Create Task
+                    </a>
+                </section>
+
+                <section class="table-card">
+
+                    <div class="table-title">Task Overview</div>
+
+                    <div th:if="${#lists.isEmpty(tasks)}"
+                         class="empty-state">
+
+                        <h3>No Tasks Found</h3>
+
+                        <p th:if="${isAdmin}">
+                            Create your first task to get started.
+                        </p>
+
+                        <p th:unless="${isAdmin}">
+                            There are no tasks available for your projects yet.
+                        </p>
+                    </div>
+
+                    <table th:unless="${#lists.isEmpty(tasks)}">
+
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Project</th>
+                                <th>Assigned To</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Due Date</th>
+                                <th th:if="${isAdmin}">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="task : ${tasks}">
+
+                                <td>
+                                    <div class="task-name"
+                                         th:text="${task.title}">
+                                        Task title
+                                    </div>
+
+                                    <div class="description"
+                                         th:text="${task.description}">
+                                        Task description
+                                    </div>
+                                </td>
+
+                                <td th:text="${projectNames[task.projectId] != null
+                                    ? projectNames[task.projectId]
+                                    : 'Project Not Found'}">
+                                    Project name
+                                </td>
+
+                                <td th:text="${task.assignedTo != null
+                                    and assignedUserNames[task.assignedTo] != null
+                                    ? assignedUserNames[task.assignedTo]
+                                    : 'Unassigned'}">
+                                    Assigned user
+                                </td>
+
+                                <td>
+                                    <span class="status"
+                                          th:classappend="${task.status != null and task.status.equalsIgnoreCase('Completed')
+                                            ? ' status-completed'
+                                            : (task.status != null and task.status.equalsIgnoreCase('In Progress')
+                                                ? ' status-progress'
+                                                : ' status-todo')}"
+                                          th:text="${task.status}">
+                                        To Do
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="priority"
+                                          th:classappend="${task.priority != null and task.priority.equalsIgnoreCase('High')
+                                            ? ' priority-high'
+                                            : (task.priority != null and task.priority.equalsIgnoreCase('Medium')
+                                                ? ' priority-medium'
+                                                : ' priority-low')}"
+                                          th:text="${task.priority}">
+                                        Medium
+                                    </span>
+                                </td>
+
+                                <td th:text="${task.dueDate != null
+                                    ? #temporals.format(task.dueDate, 'dd MMM yyyy')
+                                    : 'Not Set'}">
+                                    Due date
+                                </td>
+
+                                <td th:if="${isAdmin}">
+                                    <div class="action-buttons">
+
+                                        <a th:href="@{/tasks/edit/{id}(id=${task.id})}"
+                                           class="edit-btn">
+                                            Edit
+                                        </a>
+
+                                        <form th:action="@{/tasks/delete/{id}(id=${task.id})}"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to delete this task?');">
+
+                                            <button type="submit" class="delete-btn">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const themeToggle = document.getElementById("themeToggle");
+        const themeIcon = document.getElementById("themeIcon");
+        const themeText = document.getElementById("themeText");
+
+        function updateThemeButton() {
+            const isDark = document.body.classList.contains("dark-mode");
+
+            themeIcon.textContent = isDark ? "☀️" : "🌙";
+            themeText.textContent = isDark ? "Light Mode" : "Dark Mode";
+        }
+
+        const savedTheme = localStorage.getItem("clientPortalTheme");
+
+        if (savedTheme === "dark") {
+            document.body.classList.add("dark-mode");
+        }
+
+        updateThemeButton();
+
+        if (themeToggle) {
+            themeToggle.addEventListener("click", function () {
+                document.body.classList.toggle("dark-mode");
+
+                const isDark = document.body.classList.contains("dark-mode");
+
+                localStorage.setItem(
+                    "clientPortalTheme",
+                    isDark ? "dark" : "light"
+                );
+
+                updateThemeButton();
+            });
+        }
+    </script>
+
+</body>
+</html>

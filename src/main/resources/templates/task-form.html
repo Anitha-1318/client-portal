@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Form | Client Portal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #263247;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce2eb;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #087e8b;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 7px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .save {
+            background: #087e8b;
+            color: white;
+        }
+
+        .cancel {
+            background: #e9edf5;
+            color: #263247;
+        }
+
+        @media(max-width: 600px) {
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .panel {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="panel">
+
+        <h1>Manage Task</h1>
+        <p class="subtitle">Enter the task details below.</p>
+
+        <form th:action="@{/tasks/save}"
+              th:object="${task}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="form-group">
+                <label>Task Title *</label>
+                <input type="text"
+                       th:field="*{title}"
+                       placeholder="Enter task title"
+                       maxlength="255"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea th:field="*{description}"
+                          placeholder="Describe the task"></textarea>
+            </div>
+
+            <div class="row">
+
+                <div class="form-group">
+                    <label>Project *</label>
+
+                    <select th:field="*{projectId}" required>
+                        <option value="">Select Existing Project</option>
+
+                        <option th:each="project : ${projects}"
+                                th:value="${project.id}"
+                                th:text="${project.name}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Assigned User</label>
+
+                    <select th:field="*{assignedTo}">
+                        <option value="">Unassigned</option>
+
+                        <option th:each="admin : ${adminUsers}"
+                                th:value="${admin.id}"
+                                th:text="${admin.name}">
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="row">
+
+                <div class="form-group">
+                    <label>Status *</label>
+
+                    <select th:field="*{status}" required>
+                        <option value="">Select Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="On Hold">On Hold</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Priority *</label>
+
+                    <select th:field="*{priority}" required>
+                        <option value="">Select Priority</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" th:field="*{dueDate}">
+            </div>
+
+            <div class="buttons">
+
+                <button type="submit" class="btn save">
+                    Save Task
+                </button>
+
+                <a th:href="@{/tasks}" class="btn cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Discussion | Client Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #172b4d;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 240px;
+            height: 100vh;
+            background: #172b4d;
+            padding: 25px 18px;
+            color: white;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 35px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #087e8b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .brand-subtitle {
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: #aebbd0;
+        }
+
+        .nav-title {
+            color: #9eabc0;
+            font-size: 11px;
+            margin: 22px 0 10px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px;
+            color: #dce4f0;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 5px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #087e8b;
+            color: white;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back-link {
+            color: #087e8b;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+        }
+
+        .project-description {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 13px;
+            border: 1px solid #dce2ea;
+            border-radius: 7px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #087e8b;
+        }
+
+        .submit-btn {
+            margin-top: 12px;
+            padding: 11px 22px;
+            border: none;
+            border-radius: 6px;
+            background: #087e8b;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #06636d;
+        }
+
+        .comment {
+            border-bottom: 1px solid #edf0f4;
+            padding: 18px 0;
+        }
+
+        .comment:last-child {
+            border-bottom: none;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #087e8b;
+        }
+
+        .comment-date {
+            color: #8a94a6;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .comment-text {
+            color: #475569;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #8a94a6;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                gap: 15px;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">CP</div>
+            <div class="brand-text">
+                <span class="brand-name">Client Portal</span>
+                <span class="brand-subtitle">PROJECT MANAGEMENT</span>
+            </div>
+        </div>
+
+        <div class="nav-title">Workspace</div>
+
+        <a th:href="@{/}" class="nav-link">Dashboard</a>
+        <a th:href="@{/projects}" class="nav-link active">Projects</a>
+        <a th:href="@{/tasks}" class="nav-link">Tasks</a>
+        <a th:href="@{/milestones}" class="nav-link">Milestones</a>
+
+        <div class="nav-title">Management</div>
+
+        <a th:href="@{/documents}" class="nav-link">Documents</a>
+        <a th:href="@{/invoices}" class="nav-link">Invoices</a>
+        <a th:href="@{/activity}" class="nav-link">Activity</a>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <h2>Project Discussion</h2>
+
+            <a th:href="@{/projects}" class="back-link">
+                ← Back to Projects
+            </a>
+        </div>
+
+        <section class="card">
+
+            <h2 th:text="${project.name}">Project Name</h2>
+
+            <p class="project-description"
+               th:text="${project.description}">
+                Project description
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span th:text="${project.status}">In Progress</span>
+            </p>
+
+        </section>
+
+        <section class="card">
+
+            <h3>Post a Comment</h3>
+
+            <form th:action="@{/projects/{id}/comments/add(id=${project.id})}"
+                  method="post">
+
+                <textarea name="comment"
+                          maxlength="5000"
+                          placeholder="Write your comment here..."
+                          required></textarea>
+
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit" class="submit-btn">
+                    Post Comment
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="card">
+
+            <h3>Discussion History</h3>
+
+            <div th:if="${#lists.isEmpty(comments)}" class="empty">
+                No comments yet. Start the discussion!
+            </div>
+
+            <div th:each="item : ${comments}" class="comment">
+
+                <div class="comment-author"
+                     th:text="${commentAuthors[item.userId]}">
+                    You (Admin)
+                </div>
+
+                <div class="comment-date"
+                     th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'dd MMM yyyy, hh:mm a') : 'Date unavailable'}">
+                    Date
+                </div>
+
+                <div class="comment-text"
+                     th:text="${item.comment}">
+                    Comment text
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

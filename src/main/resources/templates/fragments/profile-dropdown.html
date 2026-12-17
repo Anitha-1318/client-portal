@@ -1,0 +1,140 @@
+<div th:fragment="profileDropdown" class="cp-profile-dropdown">
+
+    <style>
+        .cp-profile-dropdown {
+            position: relative;
+            display: inline-block;
+            font-family: inherit;
+        }
+
+        .cp-profile-dropdown details {
+            position: relative;
+        }
+
+        .cp-profile-dropdown summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            list-style: none;
+            user-select: none;
+        }
+
+        .cp-profile-dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .cp-profile-dropdown .cp-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #087e8b;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .cp-profile-dropdown .cp-profile-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .cp-profile-dropdown .cp-arrow {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .cp-profile-dropdown .cp-menu {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 210px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            padding: 8px;
+            z-index: 1000;
+        }
+
+        .cp-profile-dropdown .cp-menu-user {
+            padding: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 6px;
+        }
+
+        .cp-profile-dropdown .cp-menu-user strong {
+            display: block;
+            font-size: 13px;
+            color: #172b4d;
+        }
+
+        .cp-profile-dropdown .cp-menu-user span {
+            display: block;
+            font-size: 12px;
+            color: #777;
+            margin-top: 3px;
+        }
+
+        .cp-profile-dropdown .cp-logout-button {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #dc3545;
+            padding: 10px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .cp-profile-dropdown .cp-logout-button:hover {
+            background: #fff1f1;
+        }
+
+        .cp-profile-dropdown details:not([open]) .cp-menu {
+            display: none;
+        }
+    </style>
+
+    <details>
+        <summary>
+            <div class="cp-avatar"
+                 th:text="${profileInitial ?: 'A'}">A</div>
+
+            <span class="cp-profile-name"
+                  th:text="${profileName ?: 'Administrator'}">
+                Administrator
+            </span>
+
+            <span class="cp-arrow">▼</span>
+        </summary>
+
+        <div class="cp-menu">
+            <div class="cp-menu-user">
+                <strong th:text="${profileName ?: 'Administrator'}">
+                    Administrator
+                </strong>
+                <span th:text="${isAdmin == true ? 'Administrator Account' : 'Client Account'}">
+                    Account
+                </span>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit" class="cp-logout-button">
+                    ↪ Logout
+                </button>
+            </form>
+        </div>
+    </details>
+
+</div>

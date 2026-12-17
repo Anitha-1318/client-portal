@@ -1,0 +1,559 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity | Client Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #263247;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            min-height: 100vh;
+            background: #172b4d;
+            color: white;
+            padding: 22px 16px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 8px 10px 25px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #087e8b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .brand-subtitle {
+            font-size: 9px;
+            color: #a9bad1;
+            letter-spacing: 1.1px;
+        }
+
+        .sidebar-content {
+            flex: 1;
+        }
+
+        .nav-title {
+            color: #9aacc7;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            margin: 23px 10px 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            margin-bottom: 5px;
+            border-radius: 7px;
+            color: #dce5f2;
+            font-size: 13px;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #29466f;
+            color: white;
+        }
+
+        .nav-link.active {
+            border-left: 3px solid #20c4c8;
+            padding-left: 9px;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 15px 10px 5px;
+            border-top: 1px solid rgba(255,255,255,0.10);
+            color: #a9bad1;
+            font-size: 11px;
+        }
+
+        .sidebar-footer-indicator {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #20c997;
+        }
+
+        .sidebar-footer .version {
+            margin-left: auto;
+            color: #8296b3;
+        }
+
+        /* MAIN AND TOPBAR */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            min-height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 35px;
+            border-bottom: 1px solid #e8edf3;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 21px;
+            color: #263247;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .theme-button {
+            border: 1px solid #e1e7ef;
+            background: #f0f4f8;
+            color: #263247;
+            padding: 10px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* CONTENT */
+
+        .content {
+            padding: 30px 35px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro h2 {
+            font-size: 25px;
+            color: #172b4d;
+            margin-bottom: 9px;
+        }
+
+        .intro p {
+            color: #7b8798;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ACTIVITY CARD */
+
+        .activity-card {
+            background: white;
+            border: 1px solid #e8edf4;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .activity-card h3 {
+            margin-bottom: 15px;
+            font-size: 17px;
+            color: #263247;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 20px 0;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            background: #e2f3f4;
+            color: #087e8b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .activity-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-details h4 {
+            font-size: 14px;
+            margin-bottom: 7px;
+            color: #263247;
+        }
+
+        .activity-details p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 9px;
+        }
+
+        .activity-meta {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 15px;
+            color: #718096;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #334155;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        /* DARK MODE */
+
+        body.dark-mode {
+            background: #101827;
+            color: #e7edf6;
+        }
+
+        body.dark-mode .topbar,
+        body.dark-mode .activity-card {
+            background: #1c293b;
+            color: #e7edf6;
+            border-color: #334155;
+            box-shadow: none;
+        }
+
+        body.dark-mode .topbar h1,
+        body.dark-mode .intro h2,
+        body.dark-mode .activity-card h3,
+        body.dark-mode .activity-details h4,
+        body.dark-mode .empty-state h3 {
+            color: #e7edf6;
+        }
+
+        body.dark-mode .intro p,
+        body.dark-mode .activity-details p,
+        body.dark-mode .empty-state {
+            color: #aab8ca;
+        }
+
+        body.dark-mode .activity-item {
+            border-color: #334155;
+        }
+
+        body.dark-mode .activity-icon {
+            background: #164e5a;
+            color: #67e8f9;
+        }
+
+        body.dark-mode .theme-button {
+            background: #26364c;
+            color: white;
+            border-color: #46566d;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-profile-name {
+            color: #e7edf6;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-menu {
+            background: #1c293b;
+            border-color: #334155;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-menu-user strong {
+            color: #e7edf6;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-menu-user span {
+            color: #aab8ca;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-menu-user {
+            border-color: #334155;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-arrow {
+            color: #aab8ca;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            .content {
+                padding: 25px;
+            }
+
+            .topbar {
+                padding: 15px 25px;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .content {
+                padding: 22px 18px;
+            }
+
+            .topbar {
+                padding: 15px 20px;
+                flex-wrap: wrap;
+            }
+
+            .topbar-actions {
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media(max-width: 450px) {
+            .activity-card {
+                padding: 18px;
+            }
+
+            .activity-item {
+                gap: 11px;
+            }
+
+            .activity-icon {
+                width: 34px;
+                height: 34px;
+                min-width: 34px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SHARED SIDEBAR -->
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <h1>Activity Log</h1>
+
+            <div class="topbar-actions">
+
+                <button class="theme-button"
+                        id="themeToggle"
+                        type="button">
+                    🌙 Dark Mode
+                </button>
+
+                <!-- SHARED PROFILE DROPDOWN -->
+                <div th:replace="~{fragments/profile-dropdown :: profileDropdown}"></div>
+
+            </div>
+
+        </header>
+
+        <div class="content">
+
+            <div class="intro">
+                <h2>Project Activity</h2>
+                <p>Track recent actions and updates across your projects.</p>
+            </div>
+
+            <section class="activity-card">
+
+                <h3>Recent Activities</h3>
+
+                <!-- EMPTY STATE -->
+                <div th:if="${#lists.isEmpty(activities)}"
+                     class="empty-state">
+
+                    <h3>No activities yet</h3>
+                    <p>Project updates and actions will appear here.</p>
+
+                </div>
+
+                <!-- ACTIVITY LIST -->
+                <div th:unless="${#lists.isEmpty(activities)}">
+
+                    <div class="activity-item"
+                         th:each="activity : ${activities}">
+
+                        <div class="activity-icon">◷</div>
+
+                        <div class="activity-details">
+
+                            <h4 th:text="${activity.action}">
+                                Activity Action
+                            </h4>
+
+                            <p th:text="${activity.description}">
+                                Activity description
+                            </p>
+
+                            <div class="activity-meta">
+
+                                <span th:if="${isAdmin}">
+                                    Project ID:
+                                    <span th:text="${activity.projectId}"></span>
+                                    &nbsp; | &nbsp;
+                                </span>
+
+                                <span th:if="${activity.createdAt != null}"
+                                      th:text="${#temporals.format(activity.createdAt, 'dd MMM yyyy, hh:mm a')}">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    const themeToggle = document.getElementById("themeToggle");
+
+    function updateThemeButton() {
+
+        if (document.body.classList.contains("dark-mode")) {
+            themeToggle.textContent = "☀️ Light Mode";
+        } else {
+            themeToggle.textContent = "🌙 Dark Mode";
+        }
+
+    }
+
+    function applyTheme() {
+
+        const savedTheme = localStorage.getItem("clientPortalTheme");
+
+        if (savedTheme === "dark") {
+            document.body.classList.add("dark-mode");
+        } else {
+            document.body.classList.remove("dark-mode");
+        }
+
+        updateThemeButton();
+
+    }
+
+    themeToggle.addEventListener("click", function () {
+
+        document.body.classList.toggle("dark-mode");
+
+        const currentTheme =
+            document.body.classList.contains("dark-mode")
+                ? "dark"
+                : "light";
+
+        localStorage.setItem("clientPortalTheme", currentTheme);
+
+        updateThemeButton();
+
+    });
+
+    applyTheme();
+
+</script>
+
+</body>
+</html>

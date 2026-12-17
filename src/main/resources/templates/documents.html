@@ -1,0 +1,840 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents | Client Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #263247;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            min-height: 100vh;
+            background: #172b4d;
+            color: white;
+            padding: 22px 16px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 8px 10px 25px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #087e8b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .brand-subtitle {
+            font-size: 9px;
+            color: #a9bad1;
+            letter-spacing: 1.1px;
+        }
+
+        .sidebar-content {
+            flex: 1;
+        }
+
+        .nav-title {
+            color: #9aacc7;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            margin: 23px 10px 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            margin-bottom: 5px;
+            border-radius: 7px;
+            color: #dce5f2;
+            font-size: 13px;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #29466f;
+            color: white;
+        }
+
+        .nav-link.active {
+            border-left: 3px solid #20c4c8;
+            padding-left: 9px;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 15px 10px 5px;
+            border-top: 1px solid rgba(255,255,255,0.10);
+            color: #a9bad1;
+            font-size: 11px;
+        }
+
+        .sidebar-footer-indicator {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #20c997;
+        }
+
+        .sidebar-footer .version {
+            margin-left: auto;
+            color: #8296b3;
+        }
+
+        /* TOPBAR */
+
+        .topbar {
+            min-height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 35px;
+            border-bottom: 1px solid #e8edf3;
+            gap: 15px;
+        }
+
+        .topbar h3 {
+            font-size: 21px;
+            color: #263247;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .theme-btn {
+            padding: 10px 15px;
+            border: 1px solid #e1e7ef;
+            border-radius: 7px;
+            background: #f0f4f8;
+            color: #263247;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* CONTENT */
+
+        .content {
+            padding: 30px 35px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: #172b4d;
+            margin-bottom: 9px;
+        }
+
+        .subtitle {
+            color: #7b8798;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* MESSAGES */
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* PANELS */
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e8edf4;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            margin-bottom: 25px;
+        }
+
+        .panel h3 {
+            margin-bottom: 20px;
+            font-size: 17px;
+            color: #263247;
+        }
+
+        /* UPLOAD FORM */
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+            color: #263247;
+        }
+
+        input[type="file"] {
+            cursor: pointer;
+        }
+
+        .upload-btn {
+            background: #087e8b;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .upload-btn:hover {
+            background: #066773;
+        }
+
+        .help-text {
+            color: #7b8798;
+            font-size: 12px;
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+        }
+
+        th {
+            color: #7b8798;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: #fafbfd;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #8994a5;
+            font-size: 13px;
+        }
+
+        .download {
+            color: #087e8b;
+            text-decoration: none;
+            margin-right: 12px;
+            font-weight: 600;
+        }
+
+        .edit-btn {
+            color: #087e8b;
+            text-decoration: none;
+            margin-right: 12px;
+            font-weight: 600;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .delete {
+            color: #dc2626;
+            border: none;
+            background: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .download:hover,
+        .edit-btn:hover,
+        .delete:hover {
+            text-decoration: underline;
+        }
+
+        .edit-form {
+            display: none;
+            margin-top: 12px;
+            min-width: 230px;
+        }
+
+        .edit-form .form-group {
+            margin-bottom: 12px;
+        }
+
+        .edit-form input {
+            margin-bottom: 5px;
+        }
+
+        .cancel-btn {
+            color: #dc2626;
+            border: none;
+            background: none;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 12px;
+            font-size: 13px;
+        }
+
+        /* DARK MODE */
+
+        body.dark-mode {
+            background: #101827;
+            color: #e7edf6;
+        }
+
+        body.dark-mode .topbar,
+        body.dark-mode .panel {
+            background: #1c293b;
+            color: #e7edf6;
+            border-color: #334155;
+            box-shadow: none;
+        }
+
+        body.dark-mode .topbar h3,
+        body.dark-mode .header h1,
+        body.dark-mode .panel h3 {
+            color: #e7edf6;
+        }
+
+        body.dark-mode .subtitle,
+        body.dark-mode .help-text,
+        body.dark-mode th,
+        body.dark-mode .empty {
+            color: #aab8ca;
+        }
+
+        body.dark-mode input,
+        body.dark-mode select {
+            background: #26364c;
+            color: white;
+            border-color: #46566d;
+        }
+
+        body.dark-mode td,
+        body.dark-mode th {
+            border-color: #334155;
+        }
+
+        body.dark-mode th {
+            background: #26364c;
+        }
+
+        body.dark-mode tbody tr:hover {
+            background: #26364c;
+        }
+
+        body.dark-mode .theme-btn {
+            background: #26364c;
+            color: white;
+            border-color: #46566d;
+        }
+
+        body.dark-mode .success {
+            background: #16432e;
+            color: #a7f3c0;
+        }
+
+        body.dark-mode .error {
+            background: #54252c;
+            color: #fecaca;
+        }
+
+        body.dark-mode .download,
+        body.dark-mode .edit-btn {
+            color: #67e8f9;
+        }
+
+        body.dark-mode .delete,
+        body.dark-mode .cancel-btn {
+            color: #fca5a5;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-profile-name {
+            color: #e7edf6;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-menu {
+            background: #1c293b;
+            border-color: #334155;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-menu-user strong {
+            color: #e7edf6;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-menu-user span {
+            color: #aab8ca;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-menu-user {
+            border-color: #334155;
+        }
+
+        body.dark-mode .cp-profile-dropdown .cp-arrow {
+            color: #aab8ca;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            .content {
+                padding: 25px;
+            }
+
+            .topbar {
+                padding: 15px 25px;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .topbar {
+                padding: 15px 20px;
+                flex-wrap: wrap;
+            }
+
+            .content {
+                padding: 22px 18px;
+            }
+
+            .topbar-actions {
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SHARED SIDEBAR -->
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <h3>Documents</h3>
+
+            <div class="topbar-actions">
+
+                <button type="button" id="themeToggle" class="theme-btn">
+                    🌙 Dark Mode
+                </button>
+
+                <!-- SHARED PROFILE DROPDOWN -->
+                <div th:replace="~{fragments/profile-dropdown :: profileDropdown}"></div>
+
+            </div>
+
+        </header>
+
+        <div class="content">
+
+            <div class="header">
+
+                <h1>Documents</h1>
+
+                <p class="subtitle"
+                   th:text="${isAdmin ? 'Upload and manage documents for all projects.' : 'Upload and manage documents belonging to your projects.'}">
+                    Manage project documents.
+                </p>
+
+            </div>
+
+            <!-- SUCCESS MESSAGE -->
+            <div class="message success"
+                 th:if="${successMessage}"
+                 th:text="${successMessage}">
+            </div>
+
+            <!-- ERROR MESSAGE -->
+            <div class="message error"
+                 th:if="${errorMessage}"
+                 th:text="${errorMessage}">
+            </div>
+
+            <!-- UPLOAD DOCUMENT - ADMIN AND CLIENT -->
+            <section class="panel">
+
+                <h3>Upload New Document</h3>
+
+                <form th:action="@{/documents/upload}"
+                      method="post"
+                      enctype="multipart/form-data">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <div class="form-group">
+
+                        <label for="projectId">Select Project</label>
+
+                        <select id="projectId" name="projectId" required>
+
+                            <option value="">Choose a project</option>
+
+                            <option th:each="project : ${projects}"
+                                    th:value="${project.id}"
+                                    th:text="${project.name}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="file">Choose Document</label>
+
+                        <input type="file"
+                               id="file"
+                               name="file"
+                               accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif"
+                               required>
+
+                        <p class="help-text">
+                            Allowed: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX,
+                            TXT, CSV and images. Maximum size: 15 MB.
+                        </p>
+
+                    </div>
+
+                    <button type="submit" class="upload-btn">
+                        Upload Document
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- DOCUMENT LIST -->
+            <section class="panel">
+
+                <h3 th:text="${isAdmin ? 'All Documents' : 'My Project Documents'}">
+                    Documents
+                </h3>
+
+                <div class="empty" th:if="${#lists.isEmpty(documents)}">
+                    No documents available.
+                </div>
+
+                <div class="table-wrapper"
+                     th:unless="${#lists.isEmpty(documents)}">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Document Name</th>
+                                <th>Project ID</th>
+                                <th>File Size</th>
+                                <th>Uploaded At</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="document : ${documents}">
+
+                                <td th:text="${document.id}"></td>
+
+                                <td th:text="${document.name}"></td>
+
+                                <td th:text="${document.projectId}"></td>
+
+                                <td th:text="${document.fileSize != null ? document.fileSize + ' bytes' : 'N/A'}"></td>
+
+                                <td th:text="${document.uploadedAt != null ? #temporals.format(document.uploadedAt, 'dd MMM yyyy, hh:mm a') : 'N/A'}"></td>
+
+                                <td>
+
+                                    <!-- DOWNLOAD - ADMIN AND CLIENT -->
+                                    <a class="download"
+                                       th:href="@{/documents/download/{id}(id=${document.id})}">
+                                        Download
+                                    </a>
+
+                                    <!-- EDIT - ADMIN AND CLIENT -->
+                                    <button type="button"
+                                            class="edit-btn"
+                                            th:attr="onclick=|toggleEdit(${document.id})|">
+                                        Edit
+                                    </button>
+
+                                    <!-- DELETE - CLIENT ONLY -->
+                                    <form th:if="${!isAdmin}"
+                                          method="post"
+                                          th:action="@{/documents/delete/{id}(id=${document.id})}"
+                                          style="display:inline;"
+                                          onsubmit="return confirm('Delete this document?')">
+
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}">
+
+                                        <button type="submit" class="delete">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                    <!-- EDIT FORM -->
+                                    <form th:id="'editForm' + ${document.id}"
+                                          class="edit-form"
+                                          th:action="@{/documents/update/{id}(id=${document.id})}"
+                                          method="post"
+                                          enctype="multipart/form-data">
+
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}">
+
+                                        <div class="form-group">
+
+                                            <label>Document Name</label>
+
+                                            <input type="text"
+                                                   name="name"
+                                                   th:value="${document.name}"
+                                                   required>
+
+                                        </div>
+
+                                        <div class="form-group">
+
+                                            <label>Replace File (Optional)</label>
+
+                                            <input type="file"
+                                                   name="file"
+                                                   accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif">
+
+                                            <p class="help-text">
+                                                Leave empty to keep the existing file.
+                                                Maximum size: 15 MB.
+                                            </p>
+
+                                        </div>
+
+                                        <button type="submit" class="upload-btn">
+                                            Save Changes
+                                        </button>
+
+                                        <button type="button"
+                                                class="cancel-btn"
+                                                th:attr="onclick=|toggleEdit(${document.id})|">
+                                            Cancel
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    const themeToggle = document.getElementById("themeToggle");
+
+    function applyTheme() {
+
+        const savedTheme = localStorage.getItem("clientPortalTheme");
+
+        if (savedTheme === "dark") {
+            document.body.classList.add("dark-mode");
+        } else {
+            document.body.classList.remove("dark-mode");
+        }
+
+        updateButton();
+    }
+
+    function updateButton() {
+
+        if (document.body.classList.contains("dark-mode")) {
+            themeToggle.textContent = "☀️ Light Mode";
+        } else {
+            themeToggle.textContent = "🌙 Dark Mode";
+        }
+
+    }
+
+    themeToggle.addEventListener("click", function () {
+
+        document.body.classList.toggle("dark-mode");
+
+        const currentTheme =
+            document.body.classList.contains("dark-mode")
+                ? "dark"
+                : "light";
+
+        localStorage.setItem("clientPortalTheme", currentTheme);
+
+        updateButton();
+
+    });
+
+    function toggleEdit(id) {
+
+        const form = document.getElementById("editForm" + id);
+
+        if (form) {
+            form.style.display =
+                form.style.display === "none" ? "block" : "none";
+        }
+
+    }
+
+    applyTheme();
+
+</script>
+
+</body>
+</html>
